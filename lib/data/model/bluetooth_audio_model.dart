@@ -116,6 +116,9 @@ class BluetoothCodecInfo {
   final String bitsPerSample;
   final String channelMode;
   final String bitrate; // 位元率（CODEC-04 需求）
+  /// Whether the active codec is LDAC. Codec type ints differ between ROMs,
+  /// so the native side decides this from the codec name.
+  final bool isLdac;
 
   BluetoothCodecInfo({
     required this.codecType,
@@ -123,6 +126,7 @@ class BluetoothCodecInfo {
     required this.bitsPerSample,
     required this.channelMode,
     required this.bitrate,
+    this.isLdac = false,
   });
 
   factory BluetoothCodecInfo.fromMap(Map<String, dynamic> map) {
@@ -132,6 +136,7 @@ class BluetoothCodecInfo {
       bitsPerSample: map['bitsPerSample'] as String? ?? 'Unknown',
       channelMode: map['channelMode'] as String? ?? 'Unknown',
       bitrate: map['bitrate'] as String? ?? '不支援',
+      isLdac: map['isLdac'] as bool? ?? false,
     );
   }
 }
