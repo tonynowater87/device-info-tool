@@ -379,7 +379,7 @@ class _BluetoothAudioPageState extends State<BluetoothAudioPage> with WidgetsBin
                 else
                   _buildInfoRow(l10n.channelMode, audioInfo.codecInfo.channelMode),
                 // bitrate / LDAC quality
-                if (hasCapabilities && rawValues.codecType == 4) // LDAC
+                if (hasCapabilities && audioInfo.codecInfo.isLdac)
                   _buildDropdownRow(
                     l10n.bitrate,
                     // Normalize: Android returns 0 for ABR default, map to 1003 (explicit ABR constant)
