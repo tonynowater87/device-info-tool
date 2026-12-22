@@ -2,13 +2,13 @@
 
 ## ✅ 完成狀態
 
-Intent 操作頁面的所有 31 個標題已成功翻譯成 10 種語言！
+Intent 操作頁面的所有 63 個標題已成功翻譯成 10 種語言！
 
 ### 📊 翻譯統計
 
-- **Intent 標題數量**: 31 個
+- **Intent 標題數量**: 63 個
 - **支援語言數**: 10 種
-- **總翻譯項目**: 310 個 (31 × 10)
+- **總翻譯項目**: 630 個 (63 × 10)
 
 ### 🌍 已翻譯的語言
 
@@ -58,20 +58,52 @@ Intent 操作頁面的所有 31 個標題已成功翻譯成 10 種語言！
 | 29 | BIOMETRIC_ENROLL | Biometric Enrollment | 生物辨識註冊 | 生物识别注册 |
 | 30 | CAST_SETTINGS | Cast Settings | 投放設定 | 投屏设置 |
 | 31 | WEBVIEW_SETTINGS | WebView Implementation | WebView 實作 | WebView 实现 |
+| 32 | NAVIGATION_MODE_SETTINGS | System Navigation | 系統操作模式 | 系统导航 |
+| 33 | GESTURE_NAVIGATION_SETTINGS | Gesture Navigation Settings | 手勢操作設定 | 手势导航设置 |
+| 34 | DARK_THEME_SETTINGS | Dark Theme | 深色主題 | 深色主题 |
+| 35 | SCREEN_TIMEOUT_SETTINGS | Screen Timeout | 螢幕自動關閉 | 屏幕超时 |
+| 36 | AUTO_ROTATE_SETTINGS | Auto-rotate Screen | 自動旋轉螢幕 | 自动旋转屏幕 |
+| 37 | NIGHT_DISPLAY_SETTINGS | Night Light | 夜燈 | 护眼模式 |
+| 38 | TEXT_READING_SETTINGS | Display Size & Text | 顯示大小和文字 | 显示大小和文字 |
+| 39 | LOCK_SCREEN_SETTINGS | Lock Screen | 螢幕鎖定畫面 | 锁定屏幕 |
+| 40 | WIRELESS_SETTINGS | Network & Internet | 網路和網際網路 | 网络和互联网 |
+| 41 | AIRPLANE_MODE_SETTINGS | Airplane Mode | 飛航模式 | 飞行模式 |
+| 42 | DATA_USAGE_SETTINGS | Data Usage | 數據用量 | 流量使用情况 |
+| 43 | DATA_SAVER_SETTINGS | Data Saver | 數據節省模式 | 流量节省程序 |
+| 44 | DATA_ROAMING_SETTINGS | Mobile Network | 行動網路 | 移动网络 |
+| 45 | APN_SETTINGS | Access Point Names (APN) | 存取點名稱 (APN) | 接入点名称 (APN) |
+| 46 | VPN_SETTINGS | VPN | VPN | VPN |
+| 47 | TETHER_SETTINGS | Hotspot & Tethering | 無線基地台與網路共用 | 热点和网络共享 |
+| 48 | WIFI_IP_SETTINGS | Wi-Fi Preferences | Wi-Fi 偏好設定 | WLAN 偏好设置 |
+| 49 | WIFI_SAVED_NETWORK_SETTINGS | Saved Networks | 已儲存的網路 | 已保存的网络 |
+| 50 | POWER_USAGE_SUMMARY | Battery Usage | 電池用量 | 电池用量 |
+| 51 | IGNORE_BATTERY_OPTIMIZATION_SETTINGS | Battery Optimization | 電池最佳化 | 电池优化 |
+| 52 | MANAGE_ALL_FILES_ACCESS_PERMISSION | All Files Access | 所有檔案存取權 | 所有文件访问权限 |
+| 53 | ACTION_NOTIFICATION_LISTENER_SETTINGS | Notification Access | 通知存取權 | 通知使用权 |
+| 54 | NOTIFICATION_HISTORY | Notification History | 通知記錄 | 通知历史记录 |
+| 55 | ALL_APPS_NOTIFICATION_SETTINGS | App Notifications | 應用程式通知 | 应用通知 |
+| 56 | PICTURE_IN_PICTURE_SETTINGS | Picture-in-Picture | 子母畫面 | 画中画 |
+| 57 | MANAGE_DOMAIN_URLS | Opening Links | 開啟連結 | 打开链接 |
+| 58 | ZEN_MODE_PRIORITY_SETTINGS | Do Not Disturb | 勿擾模式 | 勿扰模式 |
+| 59 | INPUT_METHOD_SETTINGS | Keyboard & Input Methods | 鍵盤與輸入法 | 键盘和输入法 |
+| 60 | TTS_SETTINGS | Text-to-Speech | 文字轉語音輸出 | 文字转语音输出 |
+| 61 | REGIONAL_PREFERENCES_SETTINGS | Regional Preferences | 地區偏好設定 | 区域偏好设置 |
+| 62 | USER_SETTINGS | Multiple Users | 多位使用者 | 多用户 |
+| 63 | TRUSTED_CREDENTIALS | Trusted Credentials (CA) | 信任的憑證 (CA) | 受信任的凭据 (CA) |
 
 ## 🔧 技術實作
 
 ### 修改的文件
 
 1. **lib/l10n/app_localizations.dart**
-   - 新增 31 個 Intent 標題翻譯字串（每種語言）
-   - 新增 31 個 getter 方法
+   - 新增 63 個 Intent 標題翻譯字串（每種語言）
+   - 新增 63 個 getter 方法
    - 總計新增約 340 行代碼
 
 2. **lib/view/intentbuttons/intent_buttons_page.dart**
    - 導入 `AppLocalizations`
    - 將 `_defaultActions` getter 改為方法以接收 `BuildContext`
-   - 更新所有 31 個 `IntentActionModel` 使用本地化字串
+   - 更新所有 63 個 `IntentActionModel` 使用本地化字串
    - 更新所有調用 `_defaultActions` 的地方
 
 ### 程式碼範例
@@ -172,5 +204,5 @@ List<IntentActionModel> _defaultActions(BuildContext context) {
 ---
 
 **完成日期**: 2024
-**總工作量**: 310 個翻譯項目
+**總工作量**: 630 個翻譯項目
 **品質檢查**: ✅ 已通過
