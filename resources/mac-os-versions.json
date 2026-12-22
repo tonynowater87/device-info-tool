@@ -142,22 +142,22 @@
   {
     "version": "15",
     "version_name": "Sequoia",
-    "latest_version": "15.8.4",
+    "latest_version": "15.8.5",
     "initial_release_date": "2024-09-16",
-    "latest_release_date": "2026-12-14"
+    "latest_release_date": "2026-12-21"
   },
   {
     "version": "26",
     "version_name": "Tahoe",
-    "latest_version": "26.7.4",
+    "latest_version": "26.7.5",
     "initial_release_date": "2025-09-15",
-    "latest_release_date": "2026-12-14"
+    "latest_release_date": "2026-12-21"
   },
   {
     "version": "27",
     "version_name": "Golden",
-    "latest_version": "27.3",
+    "latest_version": "27.3.1",
     "initial_release_date": "2026-09-14",
-    "latest_release_date": "2026-12-14"
+    "latest_release_date": "2026-12-21"
   }
 ]
