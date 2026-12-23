@@ -17,8 +17,12 @@ class IntentButtonsPageState extends State<IntentButtonsPage> {
   List<IntentActionModel> _actions = [];
   bool _isLoading = true;
 
+  @visibleForTesting
+  List<IntentActionModel> get actions => List.unmodifiable(_actions);
+
   // Default actions with expanded developer-useful options
-  List<IntentActionModel> _defaultActions(BuildContext context) {
+  @visibleForTesting
+  List<IntentActionModel> defaultActions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return [
       IntentActionModel(
@@ -145,6 +149,134 @@ class IntentButtonsPageState extends State<IntentButtonsPage> {
           id: 'webview',
           buttonText: l10n.intentWebview,
           action: 'android.settings.WEBVIEW_SETTINGS'),
+      IntentActionModel(
+          id: 'navigation_mode',
+          buttonText: l10n.intentNavigationMode,
+          action: 'com.android.settings.NAVIGATION_MODE_SETTINGS'),
+      IntentActionModel(
+          id: 'gesture_navigation',
+          buttonText: l10n.intentGestureNavigation,
+          action: 'com.android.settings.GESTURE_NAVIGATION_SETTINGS'),
+      IntentActionModel(
+          id: 'dark_theme',
+          buttonText: l10n.intentDarkTheme,
+          action: 'android.settings.DARK_THEME_SETTINGS'),
+      IntentActionModel(
+          id: 'screen_timeout',
+          buttonText: l10n.intentScreenTimeout,
+          action: 'android.settings.SCREEN_TIMEOUT_SETTINGS'),
+      IntentActionModel(
+          id: 'auto_rotate',
+          buttonText: l10n.intentAutoRotate,
+          action: 'android.settings.AUTO_ROTATE_SETTINGS'),
+      IntentActionModel(
+          id: 'night_light',
+          buttonText: l10n.intentNightLight,
+          action: 'android.settings.NIGHT_DISPLAY_SETTINGS'),
+      IntentActionModel(
+          id: 'text_reading',
+          buttonText: l10n.intentTextReading,
+          action: 'android.settings.TEXT_READING_SETTINGS'),
+      IntentActionModel(
+          id: 'lock_screen',
+          buttonText: l10n.intentLockScreen,
+          action: 'android.settings.LOCK_SCREEN_SETTINGS'),
+      IntentActionModel(
+          id: 'network_internet',
+          buttonText: l10n.intentNetworkInternet,
+          action: 'android.settings.WIRELESS_SETTINGS'),
+      IntentActionModel(
+          id: 'airplane_mode',
+          buttonText: l10n.intentAirplaneMode,
+          action: 'android.settings.AIRPLANE_MODE_SETTINGS'),
+      IntentActionModel(
+          id: 'data_usage',
+          buttonText: l10n.intentDataUsage,
+          action: 'android.settings.DATA_USAGE_SETTINGS'),
+      IntentActionModel(
+          id: 'data_saver',
+          buttonText: l10n.intentDataSaver,
+          action: 'android.settings.DATA_SAVER_SETTINGS'),
+      IntentActionModel(
+          id: 'mobile_network',
+          buttonText: l10n.intentMobileNetwork,
+          action: 'android.settings.DATA_ROAMING_SETTINGS'),
+      IntentActionModel(
+          id: 'apn',
+          buttonText: l10n.intentApn,
+          action: 'android.settings.APN_SETTINGS'),
+      IntentActionModel(
+          id: 'vpn',
+          buttonText: l10n.intentVpn,
+          action: 'android.settings.VPN_SETTINGS'),
+      IntentActionModel(
+          id: 'hotspot_tethering',
+          buttonText: l10n.intentHotspotTethering,
+          action: 'android.settings.TETHER_SETTINGS'),
+      IntentActionModel(
+          id: 'wifi_preferences',
+          buttonText: l10n.intentWifiPreferences,
+          action: 'android.settings.WIFI_IP_SETTINGS'),
+      IntentActionModel(
+          id: 'saved_networks',
+          buttonText: l10n.intentSavedNetworks,
+          action: 'android.settings.WIFI_SAVED_NETWORK_SETTINGS'),
+      IntentActionModel(
+          id: 'battery_usage',
+          buttonText: l10n.intentBatteryUsage,
+          action: 'android.intent.action.POWER_USAGE_SUMMARY'),
+      IntentActionModel(
+          id: 'battery_optimization',
+          buttonText: l10n.intentBatteryOptimization,
+          action: 'android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS'),
+      IntentActionModel(
+          id: 'all_files_access',
+          buttonText: l10n.intentAllFilesAccess,
+          action: 'android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION'),
+      IntentActionModel(
+          id: 'notification_access',
+          buttonText: l10n.intentNotificationAccess,
+          action: 'android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS'),
+      IntentActionModel(
+          id: 'notification_history',
+          buttonText: l10n.intentNotificationHistory,
+          action: 'android.settings.NOTIFICATION_HISTORY'),
+      IntentActionModel(
+          id: 'app_notifications',
+          buttonText: l10n.intentAppNotifications,
+          action: 'android.settings.ALL_APPS_NOTIFICATION_SETTINGS'),
+      IntentActionModel(
+          id: 'picture_in_picture',
+          buttonText: l10n.intentPictureInPicture,
+          action: 'android.settings.PICTURE_IN_PICTURE_SETTINGS'),
+      IntentActionModel(
+          id: 'opening_links',
+          buttonText: l10n.intentOpeningLinks,
+          action: 'android.settings.MANAGE_DOMAIN_URLS'),
+      IntentActionModel(
+          id: 'zen_mode',
+          buttonText: l10n.intentZenMode,
+          action: 'android.settings.ZEN_MODE_PRIORITY_SETTINGS'),
+      IntentActionModel(
+          id: 'keyboard',
+          buttonText: l10n.intentKeyboard,
+          action: 'android.settings.INPUT_METHOD_SETTINGS'),
+      IntentActionModel(
+          id: 'text_to_speech',
+          buttonText: l10n.intentTextToSpeech,
+          action: 'com.android.settings.TTS_SETTINGS'),
+      IntentActionModel(
+          id: 'regional_preferences',
+          buttonText: l10n.intentRegionalPreferences,
+          action: 'android.settings.REGIONAL_PREFERENCES_SETTINGS'),
+      IntentActionModel(
+          id: 'multiple_users',
+          buttonText: l10n.intentMultipleUsers,
+          action: 'android.settings.USER_SETTINGS'),
+      IntentActionModel(
+          id: 'trusted_credentials',
+          buttonText: l10n.intentTrustedCredentials,
+          action: 'com.android.settings.TRUSTED_CREDENTIALS'),
     ];
   }
 
@@ -161,15 +293,15 @@ class IntentButtonsPageState extends State<IntentButtonsPage> {
         // Merge saved order with new default actions
         _actions = _mergeActionsWithDefaults(savedActions);
       } else {
-        _actions = List.from(_defaultActions(context));
+        _actions = List.from(defaultActions(context));
       }
       _isLoading = false;
     });
   }
 
   List<IntentActionModel> _mergeActionsWithDefaults(List<IntentActionModel> savedActions) {
-    final defaultActions = _defaultActions(context);
-    final defaultActionMap = {for (var action in defaultActions) action.id: action};
+    final defaults = defaultActions(context);
+    final defaultActionMap = {for (var action in defaults) action.id: action};
     final savedActionIds = savedActions.map((action) => action.id).toSet();
     
     // Start with saved actions that still exist in defaults
@@ -181,7 +313,7 @@ class IntentButtonsPageState extends State<IntentButtonsPage> {
     }
     
     // Add any new default actions that weren't in saved list
-    for (var defaultAction in defaultActions) {
+    for (var defaultAction in defaults) {
       if (!savedActionIds.contains(defaultAction.id)) {
         mergedActions.add(defaultAction);
       }
@@ -207,7 +339,7 @@ class IntentButtonsPageState extends State<IntentButtonsPage> {
 
   Future<void> resetOrder() async {
     setState(() {
-      _actions = List.from(_defaultActions(context));
+      _actions = List.from(defaultActions(context));
     });
     await _saveOrder();
   }
