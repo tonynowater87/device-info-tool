@@ -223,7 +223,19 @@ class BluetoothAudioHandler(private val activity: Activity) {
                 // API 33+: use BluetoothCodecConfig.Builder
                 val builderClass = Class.forName("android.bluetooth.BluetoothCodecConfig\$Builder")
                 val builder = builderClass.getConstructor().newInstance()
-                builderClass.getMethod("setCodecType", Int::class.java).invoke(builder, codecType)
+                // API 35+: setCodecType(int) only maps the built-in AOSP codecs (others become null),
+                // so vendor codecs (aptX Adaptive, LHDC, ...) must be set via their BluetoothCodecType.
+                val extendedCodecType = if (Build.VERSION.SDK_INT >= 35) {
+                    findExtendedCodecType(a2dp, device, codecType)
+                } else null
+                if (extendedCodecType != null) {
+                    builderClass.getMethod(
+                        "setExtendedCodecType",
+                        Class.forName("android.bluetooth.BluetoothCodecType")
+                    ).invoke(builder, extendedCodecType)
+                } else {
+                    builderClass.getMethod("setCodecType", Int::class.java).invoke(builder, codecType)
+                }
                 builderClass.getMethod("setCodecPriority", Int::class.java).invoke(builder, 1000000 /*CODEC_PRIORITY_HIGHEST*/)
                 builderClass.getMethod("setSampleRate", Int::class.java).invoke(builder, sampleRate)
                 builderClass.getMethod("setBitsPerSample", Int::class.java).invoke(builder, bitsPerSample)
@@ -258,6 +270,44 @@ class BluetoothAudioHandler(private val activity: Activity) {
             Log.e(TAG, "setBluetoothCodecConfig failed", cause ?: e)
             result.success(mapOf("success" to false, "error" to (cause?.message ?: e.message ?: "Unknown error")))
         }
+    }
+
+    /**
+     * Find the BluetoothCodecType (API 35+) whose native codec type matches [codecType],
+     * looking at the device's selectable capabilities first, then the supported codec types.
+     */
+    private fun findExtendedCodecType(a2dp: BluetoothA2dp, device: BluetoothDevice, codecType: Int): Any? {
+        try {
+            val codecStatus = BluetoothA2dp::class.java
+                .getMethod("getCodecStatus", BluetoothDevice::class.java)
+                .invoke(a2dp, device)
+            val capabilities = codecStatus?.javaClass
+                ?.getMethod("getCodecsSelectableCapabilities")
+                ?.invoke(codecStatus) as? List<*>
+            capabilities?.forEach { cap ->
+                if (cap == null) return@forEach
+                val capType = cap.javaClass.getMethod("getCodecType").invoke(cap) as Int
+                if (capType == codecType) {
+                    val ext = cap.javaClass.getMethod("getExtendedCodecType").invoke(cap)
+                    if (ext != null) return ext
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "findExtendedCodecType from capabilities failed: ${e.message}")
+        }
+        try {
+            val supported = BluetoothA2dp::class.java
+                .getMethod("getSupportedCodecTypes")
+                .invoke(a2dp) as? Collection<*>
+            supported?.forEach { type ->
+                if (type == null) return@forEach
+                val nativeType = type.javaClass.getMethod("getNativeCodecType").invoke(type) as Int
+                if (nativeType == codecType) return type
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "findExtendedCodecType from supported types failed: ${e.message}")
+        }
+        return null
     }
 
     private fun getBluetoothAudioInfo(result: MethodChannel.Result) {
@@ -404,11 +454,15 @@ class BluetoothAudioHandler(private val activity: Activity) {
                 // 某些 Android 版本可能沒有此方法
             }
 
-            result["codecType"] = BluetoothCodecConstants.codecTypeToString(codecType)
+            // Codec type ints are not stable across ROMs (e.g. Qualcomm/CAF Android 11 uses
+            // 4 = aptX Adaptive, 5 = LDAC), so resolve the name from the framework first.
+            val codecName = BluetoothCodecConstants.resolveCodecName(codecConfig, codecType)
+            result["codecType"] = codecName
             result["sampleRate"] = BluetoothCodecConstants.sampleRateToString(sampleRate)
             result["bitsPerSample"] = BluetoothCodecConstants.bitsPerSampleToString(bitsPerSample)
             result["channelMode"] = BluetoothCodecConstants.channelModeToString(channelMode)
-            result["bitrate"] = BluetoothCodecConstants.bitrateToString(codecType, codecSpecific1)
+            result["bitrate"] = BluetoothCodecConstants.bitrateToString(codecName, codecSpecific1)
+            result["isLdac"] = BluetoothCodecConstants.isLdac(codecName)
 
             // 回傳原始 int 值，供 Flutter 端建構 setCodecConfig 請求
             result["currentCodecType"] = codecType
@@ -424,12 +478,16 @@ class BluetoothAudioHandler(private val activity: Activity) {
                 if (selectableCapabilities != null) {
                     // 收集所有可選 codec types
                     val selectableCodecTypes = mutableListOf<Map<String, Any>>()
+                    val seenCodecTypes = mutableSetOf<Int>()
                     for (cap in selectableCapabilities) {
                         if (cap == null) continue
                         val capCodecType = cap.javaClass.getMethod("getCodecType").invoke(cap) as Int
+                        // Some ROMs report the same codec more than once; the dropdown needs unique values
+                        if (capCodecType == BluetoothCodecConstants.SOURCE_CODEC_TYPE_INVALID ||
+                            !seenCodecTypes.add(capCodecType)) continue
                         selectableCodecTypes.add(mapOf(
                             "value" to capCodecType,
-                            "label" to BluetoothCodecConstants.codecTypeToString(capCodecType)
+                            "label" to BluetoothCodecConstants.resolveCodecName(cap, capCodecType)
                         ))
                         // 找出與當前 codecType 相同的 selectable capability，取得其 sampleRate/bitsPerSample/channelMode
                         if (capCodecType == codecType) {
@@ -529,8 +587,8 @@ object BluetoothCodecConstants {
     const val SOURCE_CODEC_TYPE_APTX = 2
     const val SOURCE_CODEC_TYPE_APTX_HD = 3
     const val SOURCE_CODEC_TYPE_LDAC = 4
-    const val SOURCE_CODEC_TYPE_OPUS = 5
-    const val SOURCE_CODEC_TYPE_LC3 = 6
+    const val SOURCE_CODEC_TYPE_LC3 = 5   // AOSP API 33+
+    const val SOURCE_CODEC_TYPE_OPUS = 6  // AOSP API 34+
     const val SOURCE_CODEC_TYPE_INVALID = 1000000
 
     // Sample Rates (bitmask)
@@ -553,16 +611,67 @@ object BluetoothCodecConstants {
     const val CHANNEL_MODE_MONO = 0x01
     const val CHANNEL_MODE_STEREO = 0x02
 
-    fun codecTypeToString(type: Int): String = when (type) {
+    /**
+     * Name for the AOSP codec type ints. Only a last-resort fallback: vendor ROMs
+     * reuse these numbers for other codecs, so prefer [resolveCodecName].
+     */
+    fun aospCodecName(type: Int): String? = when (type) {
         SOURCE_CODEC_TYPE_SBC -> "SBC"
         SOURCE_CODEC_TYPE_AAC -> "AAC"
         SOURCE_CODEC_TYPE_APTX -> "aptX"
         SOURCE_CODEC_TYPE_APTX_HD -> "aptX HD"
         SOURCE_CODEC_TYPE_LDAC -> "LDAC"
-        SOURCE_CODEC_TYPE_OPUS -> "Opus"
         SOURCE_CODEC_TYPE_LC3 -> "LC3"
-        else -> "Unknown"
+        SOURCE_CODEC_TYPE_OPUS -> "Opus"
+        else -> null
     }
+
+    private val CODEC_NAME_IN_TO_STRING = Regex("""codecName:([^,}]+)""")
+
+    private fun isUsableName(name: String?): Boolean =
+        !name.isNullOrBlank() &&
+            !name.startsWith("UNKNOWN", ignoreCase = true) &&
+            !name.startsWith("INVALID", ignoreCase = true)
+
+    /**
+     * Resolve a human-readable codec name for a BluetoothCodecConfig instance.
+     *
+     * Vendor ROMs (Qualcomm aptX Adaptive / TWS+, Savitech LHDC, Samsung Scalable, ...)
+     * patch the framework's codec name table, so the framework name is the most
+     * reliable source, similar to what Bluetooth Codec Changer shows:
+     * 1. API 35+: getExtendedCodecType().getCodecName() (names supplied by the codec HAL)
+     * 2. BluetoothCodecConfig.toString(), which embeds "codecName:<name>" on all versions
+     * 3. Hidden static BluetoothCodecConfig.getCodecName(int)
+     * 4. AOSP name table, then a generic "Codec #<type>" label
+     */
+    fun resolveCodecName(codecConfig: Any, codecType: Int): String {
+        if (Build.VERSION.SDK_INT >= 35) {
+            try {
+                val ext = codecConfig.javaClass.getMethod("getExtendedCodecType").invoke(codecConfig)
+                val name = ext?.javaClass?.getMethod("getCodecName")?.invoke(ext) as? String
+                if (isUsableName(name)) return name!!.trim()
+            } catch (e: Exception) {
+                // Fall through to the next strategy
+            }
+        }
+        try {
+            val name = CODEC_NAME_IN_TO_STRING.find(codecConfig.toString())?.groupValues?.get(1)
+            if (isUsableName(name)) return name!!.trim()
+        } catch (e: Exception) {
+            // Fall through to the next strategy
+        }
+        try {
+            val name = codecConfig.javaClass
+                .getMethod("getCodecName", Int::class.java)
+                .invoke(null, codecType) as? String
+            if (isUsableName(name)) return name!!.trim()
+        } catch (e: Exception) {
+            // Fall through to the next strategy
+        }
+        return aospCodecName(codecType) ?: "Codec #$codecType"
+    }
+
+    fun isLdac(codecName: String): Boolean = codecName.equals("LDAC", ignoreCase = true)
 
     fun sampleRateToString(rate: Int): String = when (rate) {
         SAMPLE_RATE_44100 -> "44.1 kHz"
@@ -613,9 +722,10 @@ object BluetoothCodecConstants {
         return modes
     }
 
-    fun bitrateToString(codecType: Int, codecSpecific1: Long): String {
-        return when (codecType) {
-            SOURCE_CODEC_TYPE_LDAC -> {
+    fun bitrateToString(codecName: String, codecSpecific1: Long): String {
+        val name = codecName.lowercase()
+        return when {
+            isLdac(codecName) -> {
                 // LDAC bitrate 根據 codecSpecific1 判斷
                 when (codecSpecific1) {
                     0L -> "ABR (自適應)"      // Android returns 0 for ABR/Best Effort mode
@@ -626,22 +736,18 @@ object BluetoothCodecConstants {
                     else -> "ABR (自適應)"
                 }
             }
-            SOURCE_CODEC_TYPE_APTX_HD -> {
-                // aptX HD 固定位元率
-                "576 kbps"
+            // Check the more specific aptX variants before plain aptX
+            name.startsWith("aptx adaptive") -> "279–420 kbps (自適應)"
+            name.startsWith("aptx lossless") -> "最高 1.2 Mbps"
+            name.startsWith("aptx hd") -> "576 kbps"
+            name.startsWith("aptx") -> "352 kbps"
+            name.startsWith("lhdc") || name.startsWith("llac") -> {
+                if (name.contains("v5") || name.contains("5.0")) "最高 1000 kbps" else "最高 900 kbps"
             }
-            SOURCE_CODEC_TYPE_APTX -> {
-                // aptX 固定位元率
-                "352 kbps"
-            }
-            SOURCE_CODEC_TYPE_AAC -> {
-                // AAC 可變位元率
-                "約 256 kbps"
-            }
-            SOURCE_CODEC_TYPE_SBC -> {
-                // SBC 可變位元率
-                "約 328 kbps"
-            }
+            name.contains("scalable") || name.contains("ssc") || name.contains("samsung") -> "88–512 kbps (自適應)"
+            name.startsWith("opus") || name.startsWith("lc3") -> "可變位元率"
+            name == "aac" -> "約 256 kbps"
+            name == "sbc" -> "約 328 kbps"
             else -> "不支援"
         }
     }
